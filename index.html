@@ -8,11 +8,8 @@
   <!-- Free font (no library dependency). Remove if you already load fonts globally. -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="hn.png" />
-  
   <!-- Optimized GlowCard Styles -->
   <link rel="stylesheet" href="styles.css">
-  <link rel="preload" as="image" href="a.png" />
 
   <!-- Supabase Client Library -->
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -974,49 +971,92 @@
         /* initial state before reveal */
         .services__grid .service-card {
           opacity: 0;
-          transform: translateY(24px) scale(.98);
+          transform: translateY(32px) scale(.95);
           text-align: center;
+          /* Enhanced initial state with electric blue outline */
+          box-shadow: 0 0 0 1px rgba(30, 144, 255, 0.1);
+          border: 1px solid rgba(30, 144, 255, 0.05);
+        }
+        
+        /* Fallback: ensure cards are visible if JS fails */
+        .services__grid .service-card:not(.is-revealed):not(.is-exiting) {
+          opacity: 1;
+          transform: none;
         }
 
-        /* pop-in animation */
+        /* Enhanced pop-in animation with electric blue effects */
         @keyframes serviceCardPopIn {
-          0% { opacity: 0; transform: translateY(24px) scale(.98); }
-          60% { opacity: 1; transform: translateY(-4px) scale(1.015); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
+          0% { 
+            opacity: 0; 
+            transform: translateY(32px) scale(.95); 
+            box-shadow: 0 0 0 1px rgba(30, 144, 255, 0.1);
+          }
+          30% { 
+            opacity: 0.7; 
+            transform: translateY(16px) scale(.98); 
+            box-shadow: 0 0 0 1px rgba(30, 144, 255, 0.3);
+          }
+          60% { 
+            opacity: 1; 
+            transform: translateY(-6px) scale(1.02); 
+            box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.5), 0 8px 24px rgba(30, 144, 255, 0.2);
+          }
+          100% { 
+            opacity: 1; 
+            transform: translateY(0) scale(1); 
+            box-shadow: 0 0 0 1px rgba(30, 144, 255, 0.4), 0 4px 16px rgba(30, 144, 255, 0.15);
+          }
         }
 
-        /* pop-out animation (on leaving section) */
+        /* Enhanced pop-out animation */
         @keyframes serviceCardPopOut {
-          0% { opacity: 1; transform: translateY(0) scale(1); }
-          100% { opacity: 0; transform: translateY(24px) scale(.98); }
+          0% { 
+            opacity: 1; 
+            transform: translateY(0) scale(1); 
+            box-shadow: 0 0 0 1px rgba(30, 144, 255, 0.4), 0 4px 16px rgba(30, 144, 255, 0.15);
+          }
+          100% { 
+            opacity: 0; 
+            transform: translateY(32px) scale(.95); 
+            box-shadow: 0 0 0 1px rgba(30, 144, 255, 0.1);
+          }
         }
 
-        /* revealed state; delay is set inline via JS for staggering */
+        /* revealed state with enhanced electric blue glow */
         .services__grid .service-card.is-revealed {
           opacity: 1;
-          animation: serviceCardPopIn 520ms var(--transition) both;
+          animation: serviceCardPopIn 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+          /* Electric blue outline and glow */
+          box-shadow: 0 0 0 1px rgba(30, 144, 255, 0.4), 0 4px 16px rgba(30, 144, 255, 0.15);
+          border: 1px solid rgba(30, 144, 255, 0.3);
         }
 
         /* leaving state */
         .services__grid .service-card.is-exiting {
-          animation: serviceCardPopOut 360ms var(--transition) both;
+          animation: serviceCardPopOut 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
         }
 
-        /* activate blue glow layers on reveal (mirrors :hover intensities) */
+        /* Enhanced glow layers on reveal */
         .services__grid .service-card.is-revealed::before,
         .services__grid .service-card.is-revealed .card__inner-glow,
         .services__grid .service-card.is-revealed::after {
-          opacity: 0.7;
+          opacity: 0.8;
         }
 
-        /* force uniform electric blue outline/glow on reveal */
-        .services__grid .service-card.is-revealed,
-        .services__grid .service-card.is-revealed::before,
-        .services__grid .service-card.is-revealed::after,
-        .services__grid .service-card.is-revealed .card__inner-glow {
+        /* GlowCard effects for mobile */
+        .services__grid .service-card.is-revealed {
           --base: 210; /* electric blue hue */
-          --spread: 0; /* lock hue */
-          box-shadow: 0 0 0 1px rgba(30,144,255,.35), 0 8px 28px rgba(30,144,255,.245), 0 0 40px rgba(30,144,255,.175);
+          --spread: 0; /* lock hue for consistent color */
+          --spotlight-size: 180px;
+          --light-opacity: 0.3;
+          --backdrop-opacity: 0.15;
+          --border-opacity: 0.5;
+        }
+
+        /* Mobile touch interactions */
+        .services__grid .service-card:active {
+          transform: translateY(-2px) scale(1.02);
+          box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.6), 0 8px 24px rgba(30, 144, 255, 0.25);
         }
 
         /* center key child elements */
@@ -1673,7 +1713,7 @@
     }
     .contact__email:focus-visible{
       /* Accessible focus ring */
-      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 40%, transparent);
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 20%, transparent);
       border-radius: 6px;
       padding-inline: 2px;
       margin-inline: -2px;
@@ -1702,7 +1742,7 @@
     }
     
     .contact__cta-btn:focus-visible {
-      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 40%, transparent), 0 4px 20px rgba(30, 144, 255, 0.2);
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 20%, transparent), 0 2px 10px rgba(30, 144, 255, 0.1);
     }
     
     .contact__cta-btn:active {
@@ -1751,7 +1791,7 @@
     }
 
     .founder:focus-visible{
-      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 15%, transparent);
     }
 
     .founder__icon{
@@ -1918,7 +1958,7 @@
       border-radius: 12px;
       padding: 14px 16px;
       outline: none;
-      box-shadow: 0 0 0 0 rgba(30, 144, 255, 0.2); /* Subtle glow effect */
+      box-shadow: 0 0 0 0 rgba(30, 144, 255, 0.05); /* Subtle glow effect */
       transition: all 0.15s ease;
       caret-color: #1e90ff; /* Glow blue caret */
       font-size: 16px;
@@ -1930,7 +1970,7 @@
     
     .contact-form__control:focus { 
       border-color: #1e90ff; /* Glow blue border on focus */
-      box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.2); /* Enhanced glow on focus */
+      box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.1); /* Enhanced glow on focus */
       background: #1f202a; /* Keep dark background */
     }
 
@@ -1990,7 +2030,7 @@
     
     .contact-form__submit:focus-visible { 
       outline: none; 
-      box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.4); 
+      box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.15); 
     }
 
     /* Form validation styles */
@@ -2231,7 +2271,7 @@
 
     .thank-you-modal__close:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.4);
+      box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.15);
     }
 
     /* Mobile optimizations for thank you modal */
@@ -2749,11 +2789,14 @@
           }
         }
         
-        // Enhanced mouse move handler with better performance
-        const handleMouseMove = throttle((e, card) => {
+        // Enhanced mouse/touch move handler with better performance
+        const handlePointerMove = throttle((e, card) => {
           const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
+          // Support both mouse and touch events
+          const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+          const clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
           
           // Update CSS custom properties for spotlight position
           card.style.setProperty('--x', x.toFixed(2));
@@ -2778,15 +2821,18 @@
           card.style.setProperty('--rotation-y', rotationY.toFixed(3));
         }, 16); // 60fps throttling
         
-        // Reset spotlight when mouse leaves
+        // Reset spotlight when mouse leaves with smooth transition
         const handleMouseLeave = (card) => {
-          card.style.setProperty('--x', '0');
-          card.style.setProperty('--y', '0');
-          card.style.setProperty('--xp', '0');
-          card.style.setProperty('--yp', '0');
-          card.style.setProperty('--hue', card.style.getPropertyValue('--base') || '220');
-          card.style.setProperty('--rotation-x', '0');
-          card.style.setProperty('--rotation-y', '0');
+          // Add a slight delay for smoother transition
+          setTimeout(() => {
+            card.style.setProperty('--x', '0');
+            card.style.setProperty('--y', '0');
+            card.style.setProperty('--xp', '0');
+            card.style.setProperty('--yp', '0');
+            card.style.setProperty('--hue', card.style.getPropertyValue('--base') || '220');
+            card.style.setProperty('--rotation-x', '0');
+            card.style.setProperty('--rotation-y', '0');
+          }, 100);
         };
         
         // Enhanced touch support for mobile devices
@@ -2820,11 +2866,11 @@
         // Add event listeners with optimized handlers
         serviceCards.forEach(card => {
           // Mouse events for desktop
-          card.addEventListener('mousemove', (e) => handleMouseMove(e, card));
+          card.addEventListener('mousemove', (e) => handlePointerMove(e, card));
           card.addEventListener('mouseleave', () => handleMouseLeave(card));
           
           // Touch events for mobile
-          card.addEventListener('touchmove', (e) => handleTouchMove(e, card));
+          card.addEventListener('touchmove', (e) => handlePointerMove(e, card));
           card.addEventListener('touchend', () => handleMouseLeave(card));
           
           // Enhanced keyboard navigation
@@ -2919,6 +2965,12 @@
           return;
         }
 
+        // Fallback: if IntersectionObserver is not supported, reveal immediately
+        if (!window.IntersectionObserver) {
+          cards.forEach((card) => card.classList.add('is-revealed'));
+          return;
+        }
+
         const revealCards = () => {
           cards.forEach((card, index) => {
             card.classList.remove('is-exiting');
@@ -2949,6 +3001,15 @@
         }, { root: null, threshold: 0.3 });
 
         sectionObserver.observe(section);
+
+        // Fallback: reveal cards after 2 seconds if they haven't been revealed yet
+        setTimeout(() => {
+          const unrevealedCards = document.querySelectorAll('#services .services__grid .service-card:not(.is-revealed)');
+          if (unrevealedCards.length > 0) {
+            console.log('Fallback: revealing service cards after timeout');
+            unrevealedCards.forEach((card) => card.classList.add('is-revealed'));
+          }
+        }, 2000);
       }
       
       // ===========================
@@ -3020,22 +3081,29 @@
           // Start collapsed
           setExpanded(item, btn, panel, false);
 
-          // Toggle on click
-          btn.addEventListener('click', () => {
+          // Toggle on click and touch events for mobile compatibility
+          const handleToggle = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
             const open = item.getAttribute('aria-expanded') === 'true';
             
-                      // Close all other FAQ items first
-          items.forEach((otherItem, otherIndex) => {
-            if (otherIndex !== index && otherItem.getAttribute('aria-expanded') === 'true') {
-              const otherBtn = otherItem.querySelector('.faq-item__button');
-              const otherPanel = otherItem.querySelector('.faq-item__answer');
-              setExpanded(otherItem, otherBtn, otherPanel, false);
-            }
-          });
+            // Close all other FAQ items first
+            items.forEach((otherItem, otherIndex) => {
+              if (otherIndex !== index && otherItem.getAttribute('aria-expanded') === 'true') {
+                const otherBtn = otherItem.querySelector('.faq-item__button');
+                const otherPanel = otherItem.querySelector('.faq-item__answer');
+                setExpanded(otherItem, otherBtn, otherPanel, false);
+              }
+            });
             
             // Then toggle the clicked item
             setExpanded(item, btn, panel, !open);
-          });
+          };
+
+          // Add both click and touchstart events for better mobile support
+          btn.addEventListener('click', handleToggle);
+          btn.addEventListener('touchstart', handleToggle, { passive: false });
 
           // Keyboard support
           btn.addEventListener('keydown', (e) => {
@@ -3542,10 +3610,13 @@
         document.querySelector('section.hero') ||
         document.querySelector('[data-section="hero"]');
       if (!hero) return;
-      var existingMedia = hero.querySelectorAll('img, picture, video, canvas, .hero-image, .hero-media, .hero-visual, .hero__visual');
-      existingMedia.forEach(function(el) {
-        el.classList.add('hide-on-mobile-override');
-      });
+      // Hide desktop hero visual on mobile to prevent duplicate images
+      var desktopVisual = hero.querySelector('.hero__visual');
+      if (desktopVisual) {
+        desktopVisual.classList.add('hide-on-mobile-override');
+      }
+      
+      // Create mobile-specific hero visual only if it doesn't exist
       if (!hero.querySelector('.hero-visual-mobile')) {
         var mobileVisual = document.createElement('div');
         mobileVisual.className = 'hero-visual-mobile';
