@@ -8,9 +8,11 @@
   <!-- Free font (no library dependency). Remove if you already load fonts globally. -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="hn.png" />
   
   <!-- Optimized GlowCard Styles -->
   <link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="image" href="a.png" />
 
   <!-- Supabase Client Library -->
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -459,6 +461,18 @@
       will-change: transform; /* Performance optimization */
     }
 
+    /* Kairav Sharma's profile picture - increased height by 55px */
+    .founder-card[aria-label="Founder: Kairav Sharma"] .avatar-image {
+      height: calc(100% + 55px);
+      object-position: center top; /* Position image from top to keep face in frame */
+      transform: translateY(-27.5px); /* Center the enlarged image */
+    }
+
+    /* Adjust hover effect for Kairav's enlarged image */
+    .founder-card[aria-label="Founder: Kairav Sharma"]:hover .avatar-image {
+      transform: translateY(-27.5px) scale(1.05); /* Maintain centering while scaling */
+    }
+
     /* Smooth transition for all avatar interactions */
     .founder-card .avatar {
       transition: all 0.3s ease;
@@ -476,6 +490,18 @@
       transition: color 220ms ease;
     }
 
+    .founder-card .name a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 220ms ease;
+    }
+
+    .founder-card .name a:hover,
+    .founder-card .name a:focus {
+      color: inherit;
+      text-decoration: none;
+    }
+
     .founder-card .title {
       font-weight: 400;
       font-size: clamp(13px, 1.9vw, 14px);
@@ -485,6 +511,9 @@
     /* Subtle interactive touch: name transitions to accent on hover (desktop) */
     @media (hover: hover) and (pointer: fine) {
       .founder-card:hover .name {
+        color: var(--accent);
+      }
+      .founder-card:hover .name a {
         color: var(--accent);
       }
     }
@@ -689,6 +718,34 @@
         display: none;
       }
     }
+
+    /* Enhanced mobile overlay menu */
+    .overlay {
+      background: var(--bg-charcoal); /* Same as navigation bar */
+      backdrop-filter: blur(10px);
+    }
+    
+    .overlay-menu a {
+      font-size: clamp(18px, 4.5vw, 24px); /* Increased font size for better visibility */
+      padding: 16px 20px; /* Increased padding for better touch targets */
+      margin: 8px 0; /* Increased margin for better spacing */
+      font-weight: 600; /* Increased font weight for better visibility */
+      color: #FFFFF0 !important; /* Ivory white color for better visibility on mobile */
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); /* Add subtle shadow for better readability */
+    }
+    
+    .overlay-menu a:hover {
+      background: rgba(30, 144, 255, 0.15); /* Increased hover background for better visibility */
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(30, 144, 255, 0.25);
+      color: #FFFFF0 !important; /* Maintain ivory white on hover */
+    }
+    
+    .overlay-menu a.active {
+      background: rgba(30, 144, 255, 0.2); /* Increased active background for better visibility */
+      box-shadow: 0 8px 25px rgba(30, 144, 255, 0.3);
+      color: #FFFFF0 !important; /* Maintain ivory white when active */
+    }
   </style>
 </head>
 <body>
@@ -737,9 +794,6 @@
         <a role="menuitem" href="#about">About</a>
         <a role="menuitem" href="#faq">FAQ</a>
         <a role="menuitem" href="#contact">Contact Info</a>
-        <div class="overlay-cta">
-          <a role="menuitem" href="#contact" class="btn-ghost book-demo-trigger">Book a Demo!</a>
-        </div>
       </div>
     </div>
   </div>
@@ -848,7 +902,7 @@
         margin: clamp(28px,3.5vw,48px) auto 0;
         display: grid;
         grid-template-columns: 1fr;
-        gap: clamp(16px, 2.4vw, 28px);
+        gap: clamp(24px, 3.2vw, 40px);
       }
       @media (min-width: 768px){
         .services__grid{
@@ -934,6 +988,75 @@
         .card, .btn-ghost{ transition: none; }
         .card:hover, .card:focus-within{ transform:none; }
         .btn-ghost:hover{ transform:none; }
+      }
+
+      /* ====== Mobile-only Services reveal & glow ====== */
+      @media (max-width: 768px) {
+        /* initial state before reveal */
+        .services__grid .service-card {
+          opacity: 0;
+          transform: translateY(24px) scale(.98);
+          text-align: center;
+        }
+
+        /* pop-in animation */
+        @keyframes serviceCardPopIn {
+          0% { opacity: 0; transform: translateY(24px) scale(.98); }
+          60% { opacity: 1; transform: translateY(-4px) scale(1.015); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* pop-out animation (on leaving section) */
+        @keyframes serviceCardPopOut {
+          0% { opacity: 1; transform: translateY(0) scale(1); }
+          100% { opacity: 0; transform: translateY(24px) scale(.98); }
+        }
+
+        /* revealed state; delay is set inline via JS for staggering */
+        .services__grid .service-card.is-revealed {
+          opacity: 1;
+          animation: serviceCardPopIn 520ms var(--transition) both;
+        }
+
+        /* leaving state */
+        .services__grid .service-card.is-exiting {
+          animation: serviceCardPopOut 360ms var(--transition) both;
+        }
+
+        /* activate blue glow layers on reveal (mirrors :hover intensities) */
+        .services__grid .service-card.is-revealed::before,
+        .services__grid .service-card.is-revealed .card__inner-glow,
+        .services__grid .service-card.is-revealed::after {
+          opacity: 0.7;
+        }
+
+        /* force uniform electric blue outline/glow on reveal */
+        .services__grid .service-card.is-revealed,
+        .services__grid .service-card.is-revealed::before,
+        .services__grid .service-card.is-revealed::after,
+        .services__grid .service-card.is-revealed .card__inner-glow {
+          --base: 210; /* electric blue hue */
+          --spread: 0; /* lock hue */
+          box-shadow: 0 0 0 1px rgba(30,144,255,.35), 0 8px 28px rgba(30,144,255,.245), 0 0 40px rgba(30,144,255,.175);
+        }
+
+        /* center key child elements */
+        .services__grid .service-card .card__icon,
+        .services__grid .service-card .card__tag {
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .services__grid .service-card .card__actions {
+          display: flex;
+          justify-content: center;
+        }
+      }
+
+      /* Reduced motion: reveal without animation */
+      @media (prefers-reduced-motion: reduce) {
+        .services__grid .service-card { opacity: 1 !important; transform: none !important; }
+        .services__grid .service-card.is-revealed { animation: none !important; }
       }
     </style>
 
@@ -1033,16 +1156,20 @@
           <div class="avatar" aria-hidden="true">
             <img src="r.jpg" alt="Rachit Mehta Profile Picture" class="avatar-image">
           </div>
-          <div class="name">Rachit Mehta</div>
+          <div class="name">
+            <a href="https://www.linkedin.com/in/rachit-mehta-b63a832a8/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile of Rachit Mehta">Rachit Mehta</a>
+          </div>
           <div class="title">Co-Founder &amp; Lead Strategist</div>
         </article>
 
         <!-- Founder 2 -->
-        <article class="founder-card" aria-label="Founder: Kairav">
+        <article class="founder-card" aria-label="Founder: Kairav Sharma">
           <div class="avatar" aria-hidden="true">
-            <img src="startup_logo.jpg" alt="Kairav Profile Picture" class="avatar-image">
+            <img src="me.jpg" alt="Kairav Sharma Profile Picture" class="avatar-image">
           </div>
-          <div class="name">Kairav</div>
+          <div class="name">
+            <a href="https://www.linkedin.com/in/kairav-sharma-6b9393376/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile of Kairav Sharma">Kairav Sharma</a>
+          </div>
           <div class="title">Co-Founder &amp; Lead Developer</div>
         </article>
       </div>
@@ -1194,37 +1321,43 @@
           <h3 class="contact__subtitle">Connect with the Founders</h3>
 
           <!-- Founder 1 -->
-          <a
-            class="founder"
-            href="https://www.linkedin.com/in/rachit-mehta-b63a832a8/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open LinkedIn profile of Rachit Mehta"
-          >
-            <span class="founder__icon" aria-hidden="true">
-              <!-- Minimal LinkedIn SVG (inherits color for hover transition) -->
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" role="img" focusable="false">
-                <path d="M4.98 3.5a2.5 2.5 0 1 1-.002 5.002A2.5 2.5 0 0 1 4.98 3.5zM3 9h4v12H3zM14.5 9c-2.21 0-3.5 1.21-3.5 3.13V21h-4V9h4v1.71C11.64 9.64 12.89 9 14.78 9 18 9 19 10.97 19 14.12V21h-4v-6.12c0-1.43-.52-2.25-1.86-2.25-1.01 0-1.61.68-1.86 1.33-.1.24-.1.57-.1.9V21h-4V9h3.83z"/>
-              </svg>
-            </span>
-            <span class="founder__name">Rachit Mehta</span>
-          </a>
+          <div class="founder-item">
+            <a
+              class="founder"
+              href="https://www.linkedin.com/in/rachit-mehta-b63a832a8/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open LinkedIn profile of Rachit Mehta"
+            >
+              <span class="founder__icon" aria-hidden="true">
+                <!-- Minimal LinkedIn SVG (inherits color for hover transition) -->
+                <svg viewBox="0 0 24 24" fill="currentColor" role="img" focusable="false">
+                  <path d="M4.98 3.5a2.5 2.5 0 1 1-.002 5.002A2.5 2.5 0 0 1 4.98 3.5zM3 9h4v12H3zM14.5 9c-2.21 0-3.5 1.21-3.5 3.13V21h-4V9h4v1.71C11.64 9.64 12.89 9 14.78 9 18 9 19 10.97 19 14.12V21h-4v-6.12c0-1.43-.52-2.25-1.86-2.25-1.01 0-1.61.68-1.86 1.33-.1.24-.1.57-.1.9V21h-4V9h3.83z"/>
+                </svg>
+              </span>
+              <span class="founder__name">Rachit Mehta</span>
+            </a>
+            <div class="founder__phone">📞 +91 7626943916</div>
+          </div>
 
           <!-- Founder 2 -->
-          <a
-            class="founder"
-            href="https://www.linkedin.com/in/kairav-sharma-6b9393376/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open LinkedIn profile of Kairav Sharma"
-          >
-            <span class="founder__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" role="img" focusable="false">
-                <path d="M4.98 3.5a2.5 2.5 0 1 1-.002 5.002A2.5 2.5 0 0 1 4.98 3.5zM3 9h4v12H3zM14.5 9c-2.21 0-3.5 1.21-3.5 3.13V21h-4V9h4v1.71C11.64 9.64 12.89 9 14.78 9 18 9 19 10.97 19 14.12V21h-4v-6.12c0-1.43-.52-2.25-1.86-2.25-1.01 0-1.61.68-1.86 1.33-.1.24-.1.57-.1.9V21h-4V9h3.83z"/>
-              </svg>
-            </span>
-            <span class="founder__name">Kairav Sharma</span>
-          </a>
+          <div class="founder-item">
+            <a
+              class="founder"
+              href="https://www.linkedin.com/in/kairav-sharma-6b9393376/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open LinkedIn profile of Kairav Sharma"
+            >
+              <span class="founder__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor" role="img" focusable="false">
+                  <path d="M4.98 3.5a2.5 2.5 0 1 1-.002 5.002A2.5 2.5 0 0 1 4.98 3.5zM3 9h4v12H3zM14.5 9c-2.21 0-3.5 1.21-3.5 3.13V21h-4V9h4v1.71C11.64 9.64 12.89 9 14.78 9 18 9 19 10.97 19 14.12V21h-4v-6.12c0-1.43-.52-2.25-1.86-2.25-1.01 0-1.61.68-1.86 1.33-.1.24-.1.57-.1.9V21h-4V9h3.83z"/>
+                </svg>
+              </span>
+              <span class="founder__name">Kairav Sharma</span>
+            </a>
+            <div class="founder__phone">📞 +91 8968149907</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1653,6 +1786,25 @@
       font-weight: 600;
       letter-spacing: 0.01em;
       white-space: nowrap;
+    }
+
+    .founder-item{
+      display: flex;
+      flex-direction: column;
+      gap: 25px; /* 25px padding between LinkedIn bar and phone number */
+    }
+
+    .founder-item + .founder-item{
+      margin-top: 8px; /* clear separation between founder items */
+    }
+
+    .founder__phone{
+      font-size: clamp(14px, 1.1vw, 16px);
+      font-weight: 500;
+      color: var(--text);
+      opacity: 0.8;
+      text-align: left; /* ensure left alignment */
+      padding: 4px 0;
     }
 
     /* ===========================
@@ -2634,6 +2786,19 @@
             openContactModal();
           });
         });
+
+        // Make "Learn More" buttons in service cards open the form
+        const learnMoreLinks = document.querySelectorAll('#services .service-card .card__actions .btn-ghost');
+        learnMoreLinks.forEach(link => {
+          // Remove href to prevent scroll jump
+          if (link.tagName === 'A') {
+            link.removeAttribute('href');
+          }
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            openContactModal();
+          });
+        });
       }
 
       // ===========================
@@ -2809,6 +2974,58 @@
         // Initialize enhanced CSS
         addEnhancedCSS();
       }
+
+      // ===========================
+      // SERVICES REVEAL ON VIEW (MOBILE-ONLY)
+      // ===========================
+      function initializeServicesReveal() {
+        // Only run on mobile widths
+        const isMobile = window.matchMedia('(max-width: 768px)').matches;
+        if (!isMobile) return;
+
+        const section = document.querySelector('#services');
+        const cards = document.querySelectorAll('#services .services__grid .service-card');
+        if (!section || !cards.length) return;
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // In reduced motion, just reveal immediately
+        if (prefersReduced) {
+          cards.forEach((card) => card.classList.add('is-revealed'));
+          return;
+        }
+
+        const revealCards = () => {
+          cards.forEach((card, index) => {
+            card.classList.remove('is-exiting');
+            // Stagger using inline style to avoid creating many CSS classes
+            card.style.animationDelay = (index * 120) + 'ms';
+            card.classList.add('is-revealed');
+          });
+        };
+
+        const hideCards = () => {
+          cards.forEach((card) => {
+            // remove reveal and play exit animation
+            card.classList.remove('is-revealed');
+            card.classList.add('is-exiting');
+            // reset any stagger delay to avoid lingering
+            card.style.animationDelay = '0ms';
+          });
+        };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              revealCards();
+            } else {
+              hideCards();
+            }
+          });
+        }, { root: null, threshold: 0.3 });
+
+        sectionObserver.observe(section);
+      }
       
       // ===========================
       // FAQ FUNCTIONALITY
@@ -2937,6 +3154,9 @@
           
           // Initialize GlowCards
           initializeGlowCards();
+
+          // Initialize Services reveal (mobile-only)
+          initializeServicesReveal();
           
           // Initialize FAQ functionality
           initializeFAQ();
@@ -3067,6 +3287,33 @@
       
       // Initialize all functionality when DOM is loaded
       document.addEventListener('DOMContentLoaded', function() {
+        // FAQ refinement hook: add .faq--refined and remove icon nodes
+        (function () {
+          try {
+            var faqRoot =
+              document.querySelector('#faq') ||
+              document.querySelector('.faq') ||
+              document.querySelector('[data-section="faq"]') ||
+              document.querySelector('section.faq') ||
+              document.querySelector('section[id*="faq" i]');
+
+            if (faqRoot) {
+              faqRoot.classList.add('faq--refined');
+              var iconSelectors = [
+                '.faq-icon',
+                '.accordion-icon',
+                '.toggle-icon',
+                '[data-accordion-icon]'
+              ];
+              iconSelectors.forEach(function (sel) {
+                faqRoot.querySelectorAll(sel).forEach(function (el) { el.remove(); });
+              });
+            }
+          } catch (err) {
+            console.error('FAQ refinement hook error:', err);
+          }
+        })();
+
         // Initialize modal elements after DOM is loaded
         const contactModalOverlay = document.getElementById('contactModalOverlay');
         const contactModal = document.getElementById('contactModal');
@@ -3314,6 +3561,84 @@
 
 
 
+  </script>
+  <script>
+  (function () {
+    function ready(fn){ if(document.readyState !== 'loading'){ fn(); } else { document.addEventListener('DOMContentLoaded', fn); } }
+    ready(function() {
+      var isMobile = window.matchMedia('(max-width: 768px)').matches;
+      if (!isMobile) return;
+      var hero =
+        document.querySelector('.hero') ||
+        document.querySelector('#hero') ||
+        document.querySelector('section.hero') ||
+        document.querySelector('[data-section="hero"]');
+      if (!hero) return;
+      var existingMedia = hero.querySelectorAll('img, picture, video, canvas, .hero-image, .hero-media, .hero-visual, .hero__visual');
+      existingMedia.forEach(function(el) {
+        el.classList.add('hide-on-mobile-override');
+      });
+      if (!hero.querySelector('.hero-visual-mobile')) {
+        var mobileVisual = document.createElement('div');
+        mobileVisual.className = 'hero-visual-mobile';
+        mobileVisual.innerHTML = '\n          <picture>\n            <img src="hn.png" alt="Futuristic AI hand interface" loading="eager" decoding="async" />\n          </picture>\n        ';
+        hero.appendChild(mobileVisual);
+      }
+      function setHeight() {
+        var el = hero.querySelector('.hero-visual-mobile');
+        if (el) {
+          el.style.height = (Math.max(0.5 * window.innerHeight, 280) - 125) + 'px';
+        }
+      }
+      setHeight();
+      window.addEventListener('resize', setHeight);
+      window.addEventListener('orientationchange', setHeight);
+    });
+  })();
+  </script>
+  <script>
+  (function () {
+    function ready(fn) {
+      if (document.readyState !== 'loading') { fn(); }
+      else { document.addEventListener('DOMContentLoaded', fn); }
+    }
+
+    ready(function () {
+      var isMobile = window.matchMedia('(max-width: 768px)').matches;
+      if (!isMobile) return;
+
+      var about =
+        document.querySelector('#about') ||
+        document.querySelector('section#about') ||
+        document.querySelector('.about') ||
+        document.querySelector('.section--about') ||
+        document.querySelector('[data-section="about"]');
+
+      if (!about) return;
+
+      if (!about.classList.contains('about--mobile-visual')) {
+        about.classList.add('about--mobile-visual');
+      }
+
+      var content =
+        about.querySelector('.about__content') ||
+        about.querySelector('.content') ||
+        about.querySelector('.copy') ||
+        about.querySelector('.about-text') ||
+        about.querySelector('.container > *:first-child');
+
+      if (content && !content.classList.contains('about__content--readable')) {
+        content.classList.add('about__content--readable');
+      }
+
+      var imgs = about.querySelectorAll('img');
+      imgs.forEach(function (img) {
+        img.style.removeProperty('display');
+        img.style.removeProperty('visibility');
+        img.style.removeProperty('opacity');
+      });
+    });
+  })();
   </script>
 </body>
 </html>

@@ -302,7 +302,7 @@
   
   /* Enhanced border system */
   outline: 1px solid rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(30, 144, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   
   overflow: hidden;
   isolation: isolate;
@@ -315,6 +315,10 @@
   --base: var(--glow-blue);
   --spread: 200;
   --hue: calc(var(--base) + (var(--xp, 0) * var(--spread, 0)));
+  /* Reduce in-card glow intensity by ~30% */
+  --backdrop-opacity: 0.084;
+  --border-opacity: 0.245;
+  --light-opacity: 0.21;
   
   /* Smooth transitions */
   transition: all var(--transition-medium) cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -436,8 +440,8 @@
     0 8px 32px rgba(0, 0, 0, 0.5),
     0 16px 64px rgba(0, 0, 0, 0.4),
     0 32px 128px rgba(0, 0, 0, 0.3),
-    0 0 0 1px rgba(30, 144, 255, 0.2),
-    0 0 40px rgba(30, 144, 255, 0.3),
+    0 0 0 1px rgba(30, 144, 255, 0.14),
+    0 0 40px rgba(30, 144, 255, 0.21),
     inset 0 1px 0 rgba(255, 255, 255, 0.15),
     inset 0 -1px 0 rgba(0, 0, 0, 0.3);
   
@@ -447,15 +451,15 @@
 }
 
 .service-card:hover::before {
-  opacity: 1;
+  opacity: 0.7;
 }
 
 .service-card:hover .card__inner-glow {
-  opacity: 1;
+  opacity: 0.7;
 }
 
 .service-card:hover::after {
-  opacity: 1;
+  opacity: 0.7;
 }
 
 /* Enhanced icon effects */
@@ -635,6 +639,60 @@
   }
 }
 
+/* ==============
+   MOBILE HERO IMAGE UPGRADE (mobile-only)
+   ============== */
+@media (max-width: 768px) {
+  /* Hide any existing hero visuals to prevent double images on mobile */
+  .hide-on-mobile-override {
+    display: none !important;
+  }
+
+  /* The injected mobile hero wrapper */
+  .hero-visual-mobile {
+    position: relative;
+    width: calc(100vw - 15px);
+    height: 50vh;
+    margin-left: calc(50% - 50vw + 15px);
+    overflow: visible;
+    z-index: 1;
+    background: transparent;
+  }
+
+  /* Remove vignette overlay to let page background show through */
+  .hero-visual-mobile::after { display: none; }
+
+  /* The image itself: align right edge (hand) to screen edge & scale slightly */
+  .hero-visual-mobile > img,
+  .hero-visual-mobile > picture > img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+    object-position: right center;
+    transform: scale(1.06);
+    filter: brightness(1) contrast(1.05);
+    will-change: transform;
+    animation: floatY 8s ease-in-out infinite;
+    background: transparent;
+    mix-blend-mode: normal;
+  }
+
+  /* Make sure hero section stacks gracefully on mobile */
+  .hero, #hero, section.hero, [data-section="hero"] {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* If hero content needs spacing above the image */
+  .hero-content, .hero__content, .hero-text, .hero__text {
+    z-index: 2;
+  }
+}
+
 /* ====== CUSTOM SCROLLBAR ====== */
 
 ::-webkit-scrollbar {
@@ -728,7 +786,7 @@ html {
   position: absolute;
   right: 0;
   top: 0;
-  width: 60%; /* Take up right 60% of the section */
+  width: 40%; /* Reduced from 60% to 40% to not overlap with founder cards */
   height: 100%;
   background-image: url('a.png');
   background-size: cover;
@@ -746,7 +804,7 @@ html {
   position: absolute;
   right: 0;
   top: 0;
-  width: 60%;
+  width: 40%; /* Reduced from 60% to match the image width */
   height: 100%;
   background: linear-gradient(
     90deg,
@@ -786,9 +844,6 @@ html {
 }
 
 /* Image stays completely still - no animations */
-.about__bg-image {
-  /* No transitions or animations - image stays fixed */
-}
 
 /* ====== FAQ SECTION STYLES ====== */
 
@@ -895,10 +950,7 @@ html {
 /* FAQ Button (Question) */
 .faq-item__button {
   all: unset;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 12px;
+  display: block;
   width: 100%;
   padding: clamp(18px, 2.4vw, 24px);
   cursor: pointer;
@@ -923,46 +975,22 @@ html {
   outline-offset: -2px;
 }
 
-/* FAQ Icon: plus/minus sign */
+/* FAQ Icon: plus/minus sign - HIDDEN */
 .faq-item__icon {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  transition: all var(--trans, 900ms cubic-bezier(0.22, 0.61, 0.36, 1));
-  background: rgba(30, 144, 255, 0.3);
-  border: 2px solid #1e90ff;
-  /* Ensure smooth transitions */
-  transform-origin: center;
+  display: none !important;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .faq-item__icon::before,
 .faq-item__icon::after {
-  content: "";
-  position: absolute;
-  width: 14px;
-  height: 2px;
-  background: #1e90ff;
-  border-radius: 2px;
-  transition: all var(--trans, 900ms cubic-bezier(0.22, 0.61, 0.36, 1));
-  z-index: 10;
-  pointer-events: none;
+  display: none !important;
+  content: none !important;
+  visibility: hidden;
+  opacity: 0;
 }
 
-/* Closed State: Plus sign (+) */
-/* Horizontal bar */
-.faq-item__icon::after {
-  transform: rotate(0deg);
-  opacity: 1;
-}
-
-/* Vertical bar */
-.faq-item__icon::before {
-  transform: rotate(90deg);
-  opacity: 1;
-}
+/* Icon states removed - icons are hidden */
 
 /* FAQ Answer Panel */
 .faq-item__answer {
@@ -1014,23 +1042,7 @@ html {
   font-size: 1rem;
 }
 
-/* Open State: Minus sign (-) */
-.faq-item[aria-expanded="true"] .faq-item__icon {
-  background: rgba(30, 144, 255, 0.2);
-  border-color: rgba(30, 144, 255, 0.4);
-  box-shadow: 0 0 20px rgba(30, 144, 255, 0.3);
-}
-
-/* When open, hide the vertical bar to create minus sign */
-.faq-item[aria-expanded="true"] .faq-item__icon::before {
-  opacity: 0;
-  transform: rotate(90deg) scaleX(0);
-}
-
-/* When open, keep horizontal bar visible for minus sign */
-.faq-item[aria-expanded="true"] .faq-item__icon::after {
-  transform: rotate(0deg);
-}
+/* Open state icon styles removed - icons are hidden */
 
 .faq-item[aria-expanded="true"] .faq-item__answer {
   opacity: 1;
@@ -1042,10 +1054,7 @@ html {
   border-color: rgba(30, 144, 255, 0.2);
 }
 
-.faq-item:hover .faq-item__icon {
-  background: rgba(30, 144, 255, 0.15);
-  border-color: rgba(30, 144, 255, 0.3);
-}
+/* Icon hover effects removed - icons are hidden */
 
 /* FAQ Responsive Design */
 @media (max-width: 768px) {
@@ -1073,7 +1082,7 @@ html {
 /* About section background responsive adjustments */
 @media (max-width: 768px) {
   .about__bg-image {
-    width: 65%; /* Slightly wider on tablets for better balance */
+    width: 45%; /* Reduced from 65% to maintain proportion with desktop 40% */
     opacity: 0.32; /* Increased visibility on tablets */
     filter: brightness(1.0) contrast(1.15) saturate(1.05);
     transform: none; /* Keep image still */
@@ -1082,7 +1091,7 @@ html {
   }
   
   .about__bg-overlay {
-    width: 65%;
+    width: 45%; /* Reduced from 65% to match the image width */
     background: linear-gradient(
       90deg,
       rgba(26, 27, 35, 1.0) 0%,      /* 0% image visibility at left edge */
@@ -1109,31 +1118,50 @@ html {
 
 @media (max-width: 480px) {
   .about__bg-image {
-    width: 70%; /* Wider on mobile for better visibility */
-    opacity: 0.30; /* Increased visibility on mobile */
+    width: calc(35% + 315px); /* Reduced by 50px from calc(35% + 365px) */
+    height: calc(49% + 23px); /* Increased by 28px from calc(49% - 5px) */
+    top: auto; /* Remove top positioning */
+    bottom: 0; /* Position at bottom of the section */
+    right: auto; /* Remove right positioning */
+    left: 0px; /* Shift 70px to the right from -70px to 0px */
+    transform: scaleX(-1); /* Flip image horizontally again (back to original orientation) */
+    opacity: 1.0; /* 100% visibility - no fading */
     filter: brightness(1.0) contrast(1.1) saturate(1.0);
-    transform: none; /* Keep image still */
     border-radius: 0; /* Remove rounded corners for seamless blending */
     box-shadow: none; /* Remove shadows for natural background appearance */
+    background-size: contain; /* Show full image without cropping */
   }
   
   .about__bg-overlay {
-    width: 70%;
+    display: block; /* Show overlay for mobile fading effect */
+    position: absolute;
+    right: auto; /* Remove right positioning */
+    left: 0px; /* Shift 70px to the right to match image */
+    top: auto; /* Remove top positioning */
+    bottom: 0; /* Position at bottom of the section */
+    width: calc(35% + 315px); /* Match image width - reduced by 50px */
+    height: calc(49% + 23px); /* Match image height - increased by 28px */
     background: linear-gradient(
       90deg,
       rgba(26, 27, 35, 1.0) 0%,      /* 0% image visibility at left edge */
       rgba(26, 27, 35, 0.99) 15%,    /* 1% image visibility */
-      rgba(26, 27, 35, 0.98) 20%,    /* 2% image visibility */
-      rgba(26, 27, 35, 0.95) 25%,    /* 5% image visibility */
-      rgba(26, 27, 35, 0.9) 30%,     /* 10% image visibility */
-      rgba(26, 27, 35, 0.7) 35%,     /* 30% image visibility */
-      rgba(26, 27, 35, 0.5) 40%,     /* 50% image visibility */
-      rgba(26, 27, 35, 0.3) 45%,     /* 70% image visibility */
-      rgba(26, 27, 35, 0.1) 50%,     /* 90% image visibility at center */
-      rgba(26, 27, 35, 0.0) 55%,     /* 100% image visibility */
-      rgba(26, 27, 35, 0.0) 100%     /* 100% image visibility at right edge */
+      rgba(26, 27, 35, 0.98) 25%,    /* 2% image visibility */
+      rgba(26, 27, 35, 0.95) 35%,    /* 5% image visibility */
+      rgba(26, 27, 35, 0.9) 45%,     /* 10% image visibility */
+      rgba(26, 27, 35, 0.7) 55%,     /* 30% image visibility */
+      rgba(26, 27, 35, 0.5) 65%,     /* 50% image visibility */
+      rgba(26, 27, 35, 0.3) 75%,     /* 70% image visibility */
+      rgba(26, 27, 35, 0.1) 85%,     /* 90% image visibility */
+      rgba(26, 27, 35, 0.0) 100%     /* 100% image visibility at right edge (Lead Strategist area) */
     );
+    backdrop-filter: blur(1px);
     border-radius: 0; /* Remove rounded corners for seamless blending */
+    z-index: 1; /* Ensure overlay is above the image */
+  }
+  
+  /* Hide overflow to crop the overflowing part */
+  .about {
+    overflow: hidden; /* Crop any content that extends beyond section boundaries */
   }
 }
 
@@ -1150,6 +1178,10 @@ html {
     font-size: 0.95rem;
   }
 }
+
+/* ===========================
+   ABOUT: MOBILE-ONLY LAYER (REMOVED - using single responsive background)
+   =========================== */
 
 /* FAQ Accessibility & Motion */
 @media (prefers-reduced-motion: reduce) {
@@ -1292,3 +1324,172 @@ html {
   bottom: 35%;
   right: 30%;
 }
+
+/* ================================
+   FAQ CARDS — ICON REMOVAL + SPACING REFINEMENT (scoped)
+   ================================ */
+
+/* Root hook (added by JS) */
+
+/* Hide +/− icons without touching logic */
+.faq--refined .faq-icon,
+.faq--refined .accordion-icon,
+.faq--refined .toggle-icon,
+.faq--refined .question::after,
+.faq--refined .faq-question::after,
+.faq--refined .accordion-header::after,
+.faq--refined .accordion-button::after,
+.faq--refined [data-accordion-icon]::after,
+.faq--refined [data-accordion-icon]::before {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* Card shell — a touch smaller */
+.faq--refined .faq-card,
+.faq--refined .faq-item,
+.faq--refined .accordion-item {
+  margin: 10px 0;
+  border-radius: 14px;
+  border: 1px solid rgba(110, 118, 135, 0.18);
+  background: #2a2d3a;
+  overflow: hidden;
+}
+
+/* Define consistent paddings via CSS vars (easy to tweak) */
+.faq--refined {
+  --faq-pad-x: 16px;
+  --faq-pad-y: 14px;
+  --faq-gap: 10px;
+  --faq-answer-pad-y: var(--faq-pad-y);
+}
+
+/* Question row: equal padding top & bottom, left-aligned text */
+.faq--refined .faq-question,
+.faq--refined .question,
+.faq--refined .accordion-header,
+.faq--refined .accordion-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--faq-pad-y) var(--faq-pad-x);
+  text-align: left;
+  gap: 8px;
+  cursor: pointer;
+  background: transparent;
+  color: #e0e0e0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+/* Ensure only one visual divider — a subtle line below the question */
+.faq--refined .faq-question,
+.faq--refined .question,
+.faq--refined .accordion-header,
+.faq--refined .accordion-button { position: relative; }
+
+.faq--refined .faq-question::before,
+.faq--refined .question::before,
+.faq--refined .accordion-header::before,
+.faq--refined .accordion-button::before {
+  content: "";
+  position: absolute;
+  left: var(--faq-pad-x);
+  right: var(--faq-pad-x);
+  bottom: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Answer body: same left/right padding as question, same vertical padding */
+.faq--refined .faq-answer,
+.faq--refined .answer,
+.faq--refined .accordion-body,
+.faq--refined .accordion-content,
+.faq--refined .content {
+  padding: var(--faq-answer-pad-y) var(--faq-pad-x);
+  text-align: left;
+  color: #e0e0e0;
+}
+
+/* Remove unintended extra spacing from nested elements */
+.faq--refined .faq-answer > *:first-child,
+.faq--refined .answer > *:first-child,
+.faq--refined .accordion-body > *:first-child,
+.faq--refined .accordion-content > *:first-child,
+.faq--refined .content > *:first-child { margin-top: 0; }
+
+.faq--refined .faq-answer > *:last-child,
+.faq--refined .answer > *:last-child,
+.faq--refined .accordion-body > *:last-child,
+.faq--refined .accordion-content > *:last-child,
+.faq--refined .content > *:last-child { margin-bottom: 0; }
+
+/* Typography nudge — slightly tighter for smaller cards */
+.faq--refined .faq-question,
+.faq--refined .question,
+.faq--refined .accordion-header,
+.faq--refined .accordion-button {
+  line-height: 1.25;
+  letter-spacing: 0.1px;
+}
+
+.faq--refined .faq-answer,
+.faq--refined .answer,
+.faq--refined .accordion-body,
+.faq--refined .accordion-content {
+  line-height: 1.55;
+  letter-spacing: 0.1px;
+}
+
+/* Remove default arrow/caret that some frameworks add */
+.faq--refined .accordion-button::after { display: none !important; content: none !important; }
+
+/* Hover/active states: minimal, premium */
+.faq--refined .faq-card:hover,
+.faq--refined .faq-item:hover,
+.faq--refined .accordion-item:hover { box-shadow: 0 0 0 1px rgba(110,118,135,0.22) inset; }
+
+/* Make sure the whole question row is the clickable trigger */
+.faq--refined .accordion-header button,
+.faq--refined .faq-question button { width: 100%; text-align: left; }
+
+/* Optional: slightly reduce spacing between items */
+.faq--refined .faq-list,
+.faq--refined .accordion,
+.faq--refined .faq-container { gap: 10px; }
+
+/* ================================
+   CONTACT SECTION ENHANCEMENTS
+   - Clearer LinkedIn icons
+   - Added mobile numbers styling
+   ================================ */
+
+/* Make LinkedIn icons larger and crisper */
+.contact__right .founder__icon svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  filter: drop-shadow(0 0 4px rgba(30,144,255,0.45));
+}
+
+/* Phone number displayed under founder name */
+.founder__phone {
+  display: block;
+  margin-left: 38px; /* align under text, accounting for icon width */
+  font-size: 14px;
+  font-weight: 500;
+  color: #b7b7b7;
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+.founder:hover .founder__phone,
+.founder:focus-visible .founder__phone {
+  color: var(--accent);
+}
+
+
